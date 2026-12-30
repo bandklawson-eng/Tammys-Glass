@@ -9,7 +9,7 @@ Design a stained glass panel in your web browser, then print everything you need
 
 ## Open it
 
-Use it online: **https://bandklawson-eng.github.io/tammys-glass/**
+Use it online: **https://bandklawson-eng.github.io/Tammys-Glass/**
 
 Or keep a copy on your computer, with nothing to install:
 
