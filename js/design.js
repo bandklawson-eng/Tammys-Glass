@@ -26,7 +26,7 @@
       pattern: { id: 'rose', size: 1.6, sym: 8, rot: 0, twist: 0, wave: 0.6, seed: 1 },
       photo: { zoom: 1, x: 0.5, y: 0.5, turn: 0, pieces: 150, follow: 0.7, style: 'curved', bright: 0, contrast: 0.1, sat: 0.25 },
       nColors: 6, palette: 'cathedral', layout: 'pattern', custom: {}, paint: [],
-      print: { paper: 'letter', roll: 24, tint: true, tips: true },
+      print: { paper: 'letter', roll: 24, tint: true },
     };
   }
 
