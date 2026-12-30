@@ -1,0 +1,165 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tammy's Glass</title>
+<meta name="description" content="Design a stained glass panel from a photo or a mathematical pattern, then print full-size paper shapes and an assembly guide.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cg stroke='%23222' stroke-width='2.4' stroke-linejoin='round'%3E%3Cpath fill='%23143a9b' d='M2 2h14v14z'/%3E%3Cpath fill='%23f2b51d' d='M30 2H16v14z'/%3E%3Cpath fill='%23c8202c' d='M2 2v28l14-14z'/%3E%3Cpath fill='%230f8a50' d='M30 2v28L16 16z'/%3E%3Cpath fill='%236fb1e0' d='M2 30h28L16 16z'/%3E%3C/g%3E%3C/svg%3E">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<header class="top">
+  <h1>Tammy's Glass</h1>
+  <input id="name" class="title-input" type="text" maxlength="60" aria-label="Design name" spellcheck="false">
+  <div class="top-actions">
+    <button type="button" id="undo" title="Undo (Ctrl+Z)">Undo</button>
+    <button type="button" id="redo" title="Redo (Ctrl+Y)">Redo</button>
+    <button type="button" id="open">Open</button>
+    <button type="button" id="save">Save</button>
+    <button type="button" id="fresh">Start over</button>
+    <input type="file" id="open-file" accept=".json,application/json" hidden>
+  </div>
+</header>
+
+<main>
+  <div class="controls">
+    <section>
+      <h2>Panel</h2>
+      <div class="row">
+        <label class="field">Finished width <span class="unit"><input id="W" inputmode="decimal" autocomplete="off"> in</span></label>
+        <label class="field">Finished height <span class="unit"><input id="H" inputmode="decimal" autocomplete="off"> in</span></label>
+      </div>
+      <div class="row">
+        <label class="field">Shape
+          <select id="shape"><option value="rect">Rectangle</option><option value="oval">Circle or oval</option><option value="arch">Arched top</option></select>
+        </label>
+        <label class="field">Border strip <span class="unit"><input id="border" inputmode="decimal" autocomplete="off"> in</span></label>
+      </div>
+      <label class="field">Smallest piece you will cut and solder <span class="unit"><input id="minPiece" inputmode="decimal" autocomplete="off"> in</span></label>
+      <p class="help">Every piece will be big enough to hold a circle this wide.</p>
+      <div class="seg" role="radiogroup" aria-label="Build method">
+        <label><input type="radio" name="method" value="foil"><span>Copper foil</span></label>
+        <label><input type="radio" name="method" value="lead"><span>Lead came</span></label>
+      </div>
+      <details>
+        <summary>Gap and line widths</summary>
+        <label class="field">Gap between pieces of glass <span class="unit"><input id="gap" inputmode="decimal" autocomplete="off"> in</span></label>
+        <label class="field">Finished edge to glass <span class="unit"><input id="edge" inputmode="decimal" autocomplete="off"> in</span></label>
+        <label class="field">Visible line width in the preview <span class="unit"><input id="line" inputmode="decimal" autocomplete="off"> in</span></label>
+        <p class="help">The paper shapes are printed with these already taken off, so cut the glass to the paper.</p>
+      </details>
+    </section>
+
+    <section>
+      <h2>Design</h2>
+      <div class="seg" role="radiogroup" aria-label="Design from">
+        <label><input type="radio" name="source" value="pattern"><span>Pattern</span></label>
+        <label><input type="radio" name="source" value="photo"><span>My photo</span></label>
+      </div>
+
+      <div id="pattern-box">
+        <div id="gallery" class="gallery" role="radiogroup" aria-label="Pattern"></div>
+        <p class="help" id="pattern-hint"></p>
+        <label class="slide">Piece size <output id="p-size-out"></output><input id="p-size" type="range" min="0.5" max="12" step="0.1"></label>
+        <label class="slide" id="p-sym-row"><span id="p-sym-label">Petals</span> <output id="p-sym-out"></output><input id="p-sym" type="range" step="1"></label>
+        <label class="slide" id="p-twist-row">Swirl <output id="p-twist-out"></output><input id="p-twist" type="range" min="-1" max="1" step="0.05"></label>
+        <label class="slide" id="p-wave-row">Wave height <output id="p-wave-out"></output><input id="p-wave" type="range" min="0" max="1.5" step="0.05"></label>
+        <label class="slide" id="p-rot-row">Turn the pattern <output id="p-rot-out"></output><input id="p-rot" type="range" min="0" max="90" step="1"></label>
+        <button type="button" id="shuffle">Shuffle</button>
+      </div>
+
+      <div id="photo-box">
+        <div id="drop" class="drop">
+          <button type="button" id="pick" class="primary">Choose a photo</button>
+          <p class="help">Or drop one here. It stays on this computer.</p>
+        </div>
+        <input type="file" id="photo-file" accept="image/*" hidden>
+        <div id="photo-tools">
+          <canvas id="crop" aria-label="Photo framing. Drag to move the photo."></canvas>
+          <p class="help">Drag to move the photo in the frame.</p>
+          <label class="slide">Zoom <output id="f-zoom-out"></output><input id="f-zoom" type="range" min="1" max="5" step="0.02"></label>
+          <div class="btns">
+            <button type="button" id="repick">Change photo</button>
+            <button type="button" id="turn">Rotate</button>
+            <button type="button" id="match">Fit panel to photo</button>
+          </div>
+          <label class="slide">Pieces, about <output id="f-pieces-out"></output><input id="f-pieces" type="range" min="0" max="100" step="1"></label>
+          <label class="slide">Follow the photo's edges <output id="f-follow-out"></output><input id="f-follow" type="range" min="0" max="1" step="0.05"></label>
+          <div class="seg" role="radiogroup" aria-label="Cutting lines">
+            <label><input type="radio" name="style" value="curved"><span>Curved cuts</span></label>
+            <label><input type="radio" name="style" value="straight"><span>Straight cuts</span></label>
+          </div>
+          <label class="slide">Brightness <output id="f-bright-out"></output><input id="f-bright" type="range" min="-0.5" max="0.5" step="0.02"></label>
+          <label class="slide">Contrast <output id="f-contrast-out"></output><input id="f-contrast" type="range" min="-0.5" max="1" step="0.02"></label>
+          <label class="slide">Color strength <output id="f-sat-out"></output><input id="f-sat" type="range" min="-1" max="1.5" step="0.05"></label>
+        </div>
+      </div>
+    </section>
+
+    <section>
+      <h2>Glass colors</h2>
+      <label class="slide">Number of glass colors <output id="nColors-out"></output><input id="nColors" type="range" min="2" max="24" step="1"></label>
+      <div class="row">
+        <label class="field">Palette <select id="palette"></select></label>
+        <label class="field" id="layout-row">Arrange by
+          <select id="layout"><option value="pattern">Pattern</option><option value="rings">Distance from center</option><option value="sweep">Top to bottom</option><option value="random">Random</option></select>
+        </label>
+      </div>
+      <div id="colors" class="colors"></div>
+      <p class="help" id="paint-help">Press Paint on a color, then click pieces in the preview to change their glass.</p>
+      <button type="button" id="unpaint">Clear painted pieces</button>
+    </section>
+
+    <section>
+      <h2>Print</h2>
+      <div class="row">
+        <label class="field">Paper <select id="paper"></select></label>
+        <label class="field" id="roll-row">Roll width <span class="unit"><input id="roll" inputmode="decimal" autocomplete="off"> in</span></label>
+      </div>
+      <label class="check"><input type="checkbox" id="tint"> Tint shapes with their glass color</label>
+      <div class="prints">
+        <button type="button" class="primary" id="pdf-shapes"><b>Paper shapes</b><span>Every piece at cutting size, grouped by color</span></button>
+        <button type="button" class="primary" id="pdf-layout"><b>Full-size layout</b><span id="layout-pages"></span></button>
+        <button type="button" class="primary" id="pdf-guide"><b>Assembly guide</b><span>Color key, numbered map and building steps</span></button>
+      </div>
+      <p class="help">Print at 100% or "Actual size", never "Fit to page". Measure the ruler on the page before you cut glass.</p>
+    </section>
+  </div>
+
+  <div class="stage">
+    <div class="bar">
+      <div class="seg small" role="radiogroup" aria-label="Preview">
+        <label><input type="radio" name="view" value="glass" checked><span>Glass</span></label>
+        <label><input type="radio" name="view" value="numbers"><span>Numbers</span></label>
+        <label id="view-photo"><input type="radio" name="view" value="photo"><span>Photo</span></label>
+      </div>
+      <div class="zoom">
+        <button type="button" id="zoom-out" aria-label="Zoom out">&minus;</button>
+        <button type="button" id="zoom-fit">Fit</button>
+        <button type="button" id="zoom-in" aria-label="Zoom in">+</button>
+      </div>
+      <button type="button" id="picture">Save picture</button>
+    </div>
+    <div id="scroller" class="scroller"><canvas id="view" aria-label="Preview of the finished glass"></canvas></div>
+    <div id="busy" class="busy" hidden><span>Working on it</span></div>
+    <div class="facts" id="facts" aria-live="polite"></div>
+    <ul class="notes" id="notes"></ul>
+  </div>
+</main>
+<div id="tip" class="tip" hidden></div>
+<div id="toast" class="toast" role="status" hidden></div>
+<noscript>This page needs JavaScript turned on.</noscript>
+
+<script src="lib/clipper.js"></script>
+<script src="js/geom.js"></script>
+<script src="js/colors.js"></script>
+<script src="js/patterns.js"></script>
+<script src="js/photo.js"></script>
+<script src="js/design.js"></script>
+<script src="js/pdf.js"></script>
+<script src="js/print.js"></script>
+<script src="js/render.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
