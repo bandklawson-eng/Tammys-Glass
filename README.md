@@ -9,7 +9,9 @@ Design a stained glass panel in your web browser, then print everything you need
 
 ## Open it
 
-Nothing to install.
+Use it online: **https://bandklawson-eng.github.io/tammys-glass/**
+
+Or keep a copy on your computer, with nothing to install:
 
 1. On the GitHub page, press **Code**, then **Download ZIP**.
 2. Unzip it and double-click `index.html`.
